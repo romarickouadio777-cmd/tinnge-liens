@@ -95,6 +95,9 @@
         show('icon', '⚠️');
         show('title', t.errorTitle);
         show('body', t.errorBody);
+        // Code technique en petit, utile pour comprendre un problème.
+        var code = hash.get('error_code') || search.get('error_code') || hash.get('error') || search.get('error');
+        if (code) show('hint', 'Code : ' + code);
         return;
       }
 

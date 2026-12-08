@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- Les liens contiennent un code à usage unique : ne pas le transmettre ailleurs. -->
+  <meta name="referrer" content="no-referrer">
+  <title>TINNGÉ</title>
+  <link rel="icon" href="icon.png">
+  <style>
+    :root { --navy: #0B2D6B; --gold: #E8A93A; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: Montserrat, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #0B2D6B 0%, #071d47 100%); color: #1b2333; padding: 20px;
+    }
+    .card {
+      background: #fff; border-radius: 20px; max-width: 440px; width: 100%;
+      padding: 32px 26px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,.3);
+    }
+    .logo { width: 84px; height: 84px; border-radius: 20px; }
+    .brand { font-weight: 800; color: var(--navy); font-size: 22px; margin: 10px 0 0; letter-spacing: 1px; }
+    .slogan { color: #8a6a1f; font-size: 13px; margin: 2px 0 22px; }
+    .icon { font-size: 40px; line-height: 1; }
+    h1 { font-size: 20px; color: var(--navy); margin: 12px 0 10px; }
+    p { font-size: 15px; line-height: 1.5; margin: 0 0 14px; }
+    .btn {
+      display: inline-block; margin-top: 8px; padding: 14px 26px; border-radius: 999px;
+      background: var(--navy); color: #fff; text-decoration: none; font-weight: 700; font-size: 16px;
+    }
+    .hint { color: #5d6678; font-size: 13px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="icon.png" alt="">
+    <p class="brand">TINNGÉ</p>
+    <p class="slogan" id="slogan"></p>
+    <div class="icon" id="icon"></div>
+    <h1 id="title"></h1>
+    <p id="body"></p>
+    <a class="btn" id="open" hidden></a>
+    <p class="hint" id="hint" hidden></p>
+  </main>
+
+  <noscript><p style="color:#fff">TINNGÉ</p></noscript>
+  <script>
+    (function () {
+      var T = {
+        fr: {
+          slogan: 'Réveillez-vous',
+          open: 'Ouvrir TINNGÉ',
+          openHint: "Si rien ne se passe, vérifiez que l'application TINNGÉ est installée sur ce téléphone.",
+          signupTitle: 'Adresse e-mail confirmée',
+          signupPhone: 'Touchez le bouton pour continuer dans TINNGÉ.',
+          signupPc: 'Votre compte est prêt. Ouvrez TINNGÉ sur votre téléphone et connectez-vous avec votre adresse e-mail et votre mot de passe.',
+          recoveryTitle: 'Nouveau mot de passe',
+          recoveryPhone: 'Touchez le bouton pour choisir votre nouveau mot de passe dans TINNGÉ.',
+          recoveryPc: "Le mot de passe se change dans l'application. Sur votre téléphone, ouvrez TINNGÉ, touchez « Mot de passe oublié », puis ouvrez le nouvel e-mail sur ce même téléphone.",
+          errorTitle: "Ce lien n'est plus valable",
+          errorBody: "Il a déjà été utilisé ou il a expiré. Si vous venez de confirmer votre adresse, connectez-vous simplement dans TINNGÉ. Sinon, demandez un nouveau lien depuis l'application."
+        },
+        en: {
+          slogan: 'Wake up',
+          open: 'Open TINNGÉ',
+          openHint: 'If nothing happens, check that the TINNGÉ app is installed on this phone.',
+          signupTitle: 'Email address confirmed',
+          signupPhone: 'Tap the button to continue in TINNGÉ.',
+          signupPc: 'Your account is ready. Open TINNGÉ on your phone and sign in with your email address and password.',
+          recoveryTitle: 'New password',
+          recoveryPhone: 'Tap the button to choose your new password in TINNGÉ.',
+          recoveryPc: 'Passwords are changed in the app. On your phone, open TINNGÉ, tap “Forgot password”, then open the new email on that same phone.',
+          errorTitle: 'This link is no longer valid',
+          errorBody: 'It has already been used or has expired. If you just confirmed your address, simply sign in to TINNGÉ. Otherwise, request a new link from the app.'
+        }
+      };
+      var lang = (navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
+      var t = T[lang];
+      document.documentElement.lang = lang;
+
+      var search = new URLSearchParams(location.search);
+      var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+      var kind = search.get('t') === 'recovery' || hash.get('type') === 'recovery' ? 'recovery' : 'signup';
+      var hasError = search.has('error') || hash.has('error') || search.has('error_code') || hash.has('error_code');
+      var hasToken = search.has('code') || hash.has('access_token');
+      var isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      function show(id, text) { var el = document.getElementById(id); el.textContent = text; el.hidden = false; }
+      show('slogan', t.slogan);
+
+      if (hasError) {
+        show('icon', '⚠️');
+        show('title', t.errorTitle);
+        show('body', t.errorBody);
+        return;
+      }
+
+      show('icon', kind === 'recovery' ? '🔑' : '✅');
+      show('title', kind === 'recovery' ? t.recoveryTitle : t.signupTitle);
+
+      if (isPhone && hasToken) {
+        // Transmet le code du lien à l'application (même adresse que dans l'app).
+        var appUrl = 'com.tinnge.app://login-callback' + location.search + location.hash;
+        show('body', kind === 'recovery' ? t.recoveryPhone : t.signupPhone);
+        var btn = document.getElementById('open');
+        btn.href = appUrl;
+        show('open', t.open);
+        show('hint', t.openHint);
+        // Essai d'ouverture automatique (certains navigateurs exigent le bouton).
+        setTimeout(function () { location.href = appUrl; }, 400);
+      } else {
+        show('body', kind === 'recovery' ? t.recoveryPc : t.signupPc);
+      }
+    })();
+  </script>
+</body>
+</html>

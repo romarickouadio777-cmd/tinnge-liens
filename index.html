@@ -31,6 +31,11 @@
       background: var(--navy); color: #fff; text-decoration: none; font-weight: 700; font-size: 16px;
     }
     .hint { color: #5d6678; font-size: 13px; }
+    .code {
+      font-size: 26px; font-weight: 800; letter-spacing: 3px; color: var(--navy);
+      background: #f6efe0; border-radius: 12px; padding: 10px 14px; margin: 6px 0 16px;
+      user-select: all;
+    }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -42,6 +47,7 @@
     <div class="icon" id="icon"></div>
     <h1 id="title"></h1>
     <p id="body"></p>
+    <p class="code" id="code" hidden></p>
     <a class="btn" id="open" hidden></a>
     <p class="hint" id="hint" hidden></p>
   </main>
@@ -61,7 +67,11 @@
           recoveryPhone: 'Touchez le bouton pour choisir votre nouveau mot de passe dans TINNGÉ.',
           recoveryPc: "Le mot de passe se change dans l'application. Sur votre téléphone, ouvrez TINNGÉ, touchez « Mot de passe oublié », puis ouvrez le nouvel e-mail sur ce même téléphone.",
           errorTitle: "Ce lien n'est plus valable",
-          errorBody: "Il a déjà été utilisé ou il a expiré. Si vous venez de confirmer votre adresse, connectez-vous simplement dans TINNGÉ. Sinon, demandez un nouveau lien depuis l'application."
+          errorBody: "Il a déjà été utilisé ou il a expiré. Si vous venez de confirmer votre adresse, connectez-vous simplement dans TINNGÉ. Sinon, demandez un nouveau lien depuis l'application.",
+          inviteTitle: 'Invitation dans une famille de prière',
+          invitePhone: "Vous êtes invité dans une famille de prière TINNGÉ. Touchez le bouton pour ouvrir l'application et envoyer votre demande d'entrée.",
+          invitePc: "Vous êtes invité dans une famille de prière TINNGÉ. Sur votre téléphone, ouvrez TINNGÉ, puis Chambre de prière → Familles → « J'ai un code d'invitation », et tapez ce code :",
+          inviteHint: "Pas encore l'application ? Installez TINNGÉ, puis tapez ce code dans « J'ai un code d'invitation »."
         },
         en: {
           slogan: 'Wake up',
@@ -74,7 +84,11 @@
           recoveryPhone: 'Tap the button to choose your new password in TINNGÉ.',
           recoveryPc: 'Passwords are changed in the app. On your phone, open TINNGÉ, tap “Forgot password”, then open the new email on that same phone.',
           errorTitle: 'This link is no longer valid',
-          errorBody: 'It has already been used or has expired. If you just confirmed your address, simply sign in to TINNGÉ. Otherwise, request a new link from the app.'
+          errorBody: 'It has already been used or has expired. If you just confirmed your address, simply sign in to TINNGÉ. Otherwise, request a new link from the app.',
+          inviteTitle: 'Invitation to a prayer family',
+          invitePhone: 'You are invited to a TINNGÉ prayer family. Tap the button to open the app and send your request to join.',
+          invitePc: 'You are invited to a TINNGÉ prayer family. On your phone, open TINNGÉ, then Prayer room → Families → “I have an invitation code”, and type this code:',
+          inviteHint: 'No app yet? Install TINNGÉ, then type this code in “I have an invitation code”.'
         }
       };
       var lang = (navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
@@ -90,6 +104,28 @@
 
       function show(id, text) { var el = document.getElementById(id); el.textContent = text; el.hidden = false; }
       show('slogan', t.slogan);
+
+      // Lien d'invitation dans une famille (lot 3D) : ?invite=CODE.
+      // Aucun nom de famille ici : il ne s'affiche que dans l'application.
+      var invite = (search.get('invite') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (invite.length === 10) {
+        show('icon', '🙏');
+        show('title', t.inviteTitle);
+        show('code', invite.slice(0, 5) + '-' + invite.slice(5));
+        if (isPhone) {
+          var inviteUrl = 'com.tinnge.app://invite/' + invite;
+          show('body', t.invitePhone);
+          var openBtn = document.getElementById('open');
+          openBtn.href = inviteUrl;
+          show('open', t.open);
+          show('hint', t.inviteHint);
+          setTimeout(function () { location.href = inviteUrl; }, 400);
+        } else {
+          show('body', t.invitePc);
+          show('hint', t.inviteHint);
+        }
+        return;
+      }
 
       if (hasError) {
         show('icon', '⚠️');
